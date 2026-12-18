@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java 25 Virtual Threads + Spring Boot 4 Demo</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --green: #4ade80;
+            --amber: #fbbf24;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 2rem;
+            line-height: 1.5;
+        }
+        .container { max-width: 1080px; margin: 0 auto; }
+        header { margin-bottom: 2rem; }
+        h1 { margin: 0 0 0.5rem; font-size: 1.85rem; }
+        .subtitle { color: var(--muted); margin: 0; }
+        .badge {
+            display: inline-block;
+            background: #0c4a6e;
+            color: var(--accent);
+            border: 1px solid #0284c7;
+            padding: 0.15rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 0.4rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1.25rem;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .card h2 { margin: 0; font-size: 1.1rem; color: var(--accent); }
+        .card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+        button {
+            align-self: flex-start;
+            background: var(--accent);
+            color: #082f49;
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { opacity: 0.9; }
+        button:disabled { opacity: 0.5; cursor: wait; }
+        pre {
+            margin: 0;
+            background: #020617;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            color: var(--green);
+            min-height: 90px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .highlight {
+            font-size: 0.85rem;
+            color: var(--amber);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div style="margin-bottom: 0.6rem;">
+            <span class="badge">Java 25</span>
+            <span class="badge">Spring Boot 4</span>
+            <span class="badge">JEP 506 ScopedValue</span>
+            <span class="badge">JEP 491 No Pinning</span>
+        </div>
+        <h1>Virtual Threads Live Playground</h1>
+        <p class="subtitle">Click any demo below to invoke the live Spring Boot REST endpoints running on Java 25 Virtual Threads.</p>
+    </header>
+
+    <div class="grid">
+        <section class="card">
+            <h2>1. Tomcat Virtual Thread Info</h2>
+            <p>Verifies that embedded Tomcat handles HTTP requests directly on Virtual Threads via <code>spring.threads.virtual.enabled=true</code>.</p>
+            <button onclick="callApi('/api/v1/threads/info?simulateIoMs=25', 'out-info', this)">Inspect Request Thread</button>
+            <pre id="out-info">Click to run...</pre>
+        </section>
+
+        <section class="card">
+            <h2>2. Platform Pool vs. Virtual Threads</h2>
+            <p>Runs 200 blocking I/O tasks (50ms each) on a 16-thread platform pool vs. <code>newVirtualThreadPerTaskExecutor()</code>.</p>
+            <button onclick="callApi('/api/v1/threads/benchmark?tasks=200&delayMs=50', 'out-bench', this)">Run Benchmark</button>
+            <pre id="out-bench">Click to run...</pre>
+        </section>
+
+        <section class="card">
+            <h2>3. ScopedValue (JEP 506 - Java 25)</h2>
+            <p>Demonstrates immutable request context propagation, safe nested rebinding, and guaranteed cleanup on scope exit.</p>
+            <button onclick="callApi('/api/v1/threads/scoped-context?userId=alice&tenant=acme-corp', 'out-scoped', this)">Run ScopedValue Demo</button>
+            <pre id="out-scoped">Click to run...</pre>
+        </section>
+
+        <section class="card">
+            <h2>4. Pinning-Free synchronized (JEP 491)</h2>
+            <p>Runs 60 virtual threads blocking inside <code>synchronized</code> blocks simultaneously—exceeding CPU core count without pinning.</p>
+            <button onclick="callApi('/api/v1/threads/synchronized-demo?tasks=60&delayMs=50', 'out-sync', this)">Run JEP 491 Demo</button>
+            <pre id="out-sync">Click to run...</pre>
+        </section>
+
+        <section class="card">
+            <h2>5. @Async Fan-Out + Semaphore</h2>
+            <p>Fans out 24 <code>@Async</code> tasks on Virtual Threads while bounding downstream concurrency to 6 using a <code>Semaphore</code>.</p>
+            <button onclick="callApi('/api/v1/threads/fan-out?items=24&maxConcurrency=6&delayMs=40', 'out-fanout', this)">Run @Async Fan-Out</button>
+            <pre id="out-fanout">Click to run...</pre>
+        </section>
+
+        <section class="card">
+            <h2>6. @Scheduled Virtual Thread</h2>
+            <p>Inspects the latest <code>@Scheduled</code> heartbeat proving Spring's task scheduler runs on Virtual Threads too.</p>
+            <button onclick="callApi('/api/v1/threads/scheduled-heartbeat', 'out-sched', this)">Check Heartbeat</button>
+            <pre id="out-sched">Click to run...</pre>
+        </section>
+    </div>
+</div>
+
+<script>
+    async function callApi(url, targetId, button) {
+        const pre = document.getElementById(targetId);
+        button.disabled = true;
+        pre.textContent = 'Running ' + url + ' ...';
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+            pre.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+            pre.textContent = 'Error: ' + err.message;
+        } finally {
+            button.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>
