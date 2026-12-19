@@ -24,7 +24,7 @@
     </Appenders>
 
     <Loggers>
-        <Logger name="com.example.userapi" level="INFO" additivity="false">
+        <Logger name="com.mna.user.api" level="INFO" additivity="false">
             <AppenderRef ref="Console"/>
             <AppenderRef ref="RollingFile"/>
         </Logger>
