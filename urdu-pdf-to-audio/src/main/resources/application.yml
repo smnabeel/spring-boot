@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: urdu-pdf-to-audio
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 55MB
+
+server:
+  port: 8081
+
+app:
+  output-dir: ${OUTPUT_DIR:./output}
+  tts:
+    # Supported providers: azure | edge-cli | mock
+    provider: ${TTS_PROVIDER:azure}
+    locale: ur-PK
+    # Pakistan Urdu neural voices: ur-PK-UzmaNeural (female), ur-PK-AsadNeural (male)
+    voice: ${TTS_VOICE:ur-PK-AsadNeural}
+    # Supported formats: mp3 | wav
+    format: ${TTS_FORMAT:mp3}
+    rate: ${TTS_RATE:+0%}
+    pitch: ${TTS_PITCH:+0Hz}
+    azure:
+      endpoint: ${AZURE_SPEECH_ENDPOINT:}
+      region: ${AZURE_SPEECH_REGION:centralus}
+      subscription-key: ${AZURE_SPEECH_KEY:}
+    edge-cli:
+      command: ${EDGE_TTS_COMMAND:edge-tts}
+      timeout-seconds: ${EDGE_TTS_TIMEOUT_SECONDS:120}
