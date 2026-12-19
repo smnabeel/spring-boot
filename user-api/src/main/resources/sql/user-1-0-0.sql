@@ -173,3 +173,26 @@ CREATE TABLE user_audit_log (
     INDEX idx_audit_tenant_user (tenant_id, user_id, created_at),
     INDEX idx_audit_correlation (correlation_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+
+-- ============================================================================
+-- SEED / TEST DATA (2 Tenants + 10 Users)
+-- ============================================================================
+INSERT INTO tenant (id, keycloak_realm, keycloak_org_id, slug, name, status) VALUES
+    (UUID_TO_BIN('01940000-0000-7000-8000-000000000001', 1), 'acme-realm',   'org-acme-001',   'acme',   'Acme Corporation',   'ACTIVE'),
+    (UUID_TO_BIN('01940000-0000-7000-8000-000000000002', 1), 'globex-realm', 'org-globex-001', 'globex', 'Globex Industries',  'ACTIVE');
+
+INSERT INTO `user` (
+    id, tenant_id, keycloak_sub, username, email, email_verified,
+    first_name, last_name, display_name, locale, timezone, status, status_reason
+) VALUES
+    (UUID_TO_BIN('01940001-0000-7000-8000-000000000001', 1), UUID_TO_BIN('01940000-0000-7000-8000-000000000001', 1), 'kc-sub-0001', 'a.hassan',   'ahmed.hassan@acme.example',    TRUE,  'Ahmed',   'Hassan',   'Ahmed Hassan',   'en-US', 'UTC',              'ACTIVE',               NULL),
+    (UUID_TO_BIN('01940001-0000-7000-8000-000000000002', 1), UUID_TO_BIN('01940000-0000-7000-8000-000000000001', 1), 'kc-sub-0002', 's.miller',   'sara.miller@acme.example',     TRUE,  'Sara',    'Miller',   'Sara Miller',    'en-US', 'America/New_York', 'ACTIVE',               NULL),
+    (UUID_TO_BIN('01940001-0000-7000-8000-000000000003', 1), UUID_TO_BIN('01940000-0000-7000-8000-000000000001', 1), 'kc-sub-0003', 'o.khalid',   'omar.khalid@acme.example',     TRUE,  'Omar',    'Khalid',   'Omar Khalid',    'ar-SA', 'Asia/Riyadh',      'ACTIVE',               NULL),
+    (UUID_TO_BIN('01940001-0000-7000-8000-000000000004', 1), UUID_TO_BIN('01940000-0000-7000-8000-000000000001', 1), 'kc-sub-0004', 'e.chen',     'emily.chen@acme.example',      FALSE, 'Emily',   'Chen',     'Emily Chen',     'en-US', 'America/Los_Angeles', 'PENDING_PROVISIONING', 'Awaiting email verification'),
+    (UUID_TO_BIN('01940001-0000-7000-8000-000000000005', 1), UUID_TO_BIN('01940000-0000-7000-8000-000000000001', 1), 'kc-sub-0005', 'l.garcia',   'lucas.garcia@acme.example',    TRUE,  'Lucas',   'Garcia',   'Lucas Garcia',   'es-ES', 'Europe/Madrid',    'SUSPENDED',            'Temporary policy hold'),
+    (UUID_TO_BIN('01940001-0000-7000-8000-000000000006', 1), UUID_TO_BIN('01940000-0000-7000-8000-000000000002', 1), 'kc-sub-0006', 'n.patel',    'nina.patel@globex.example',    TRUE,  'Nina',    'Patel',    'Nina Patel',     'en-GB', 'Europe/London',    'ACTIVE',               NULL),
+    (UUID_TO_BIN('01940001-0000-7000-8000-000000000007', 1), UUID_TO_BIN('01940000-0000-7000-8000-000000000002', 1), 'kc-sub-0007', 'd.weber',    'david.weber@globex.example',   TRUE,  'David',   'Weber',    'David Weber',    'de-DE', 'Europe/Berlin',    'ACTIVE',               NULL),
+    (UUID_TO_BIN('01940001-0000-7000-8000-000000000008', 1), UUID_TO_BIN('01940000-0000-7000-8000-000000000002', 1), 'kc-sub-0008', 'f.mansour',  'fatima.mansour@globex.example',TRUE,  'Fatima',  'Mansour',  'Fatima Mansour', 'ar-AE', 'Asia/Dubai',       'ACTIVE',               NULL),
+    (UUID_TO_BIN('01940001-0000-7000-8000-000000000009', 1), UUID_TO_BIN('01940000-0000-7000-8000-000000000002', 1), 'kc-sub-0009', 'j.brooks',   'james.brooks@globex.example',  FALSE, 'James',   'Brooks',   'James Brooks',   'en-US', 'UTC',              'PENDING_PROVISIONING', 'Invite sent'),
+    (UUID_TO_BIN('01940001-0000-7000-8000-000000000010', 1), UUID_TO_BIN('01940000-0000-7000-8000-000000000002', 1), 'kc-sub-0010', 'm.rossi',    'maria.rossi@globex.example',   TRUE,  'Maria',   'Rossi',    'Maria Rossi',    'it-IT', 'Europe/Rome',      'DEACTIVATED',          'Left organization');

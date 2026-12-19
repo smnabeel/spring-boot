@@ -1,11 +1,12 @@
 package com.mna.user.api.dto;
 
-import com.example.userapi.entity.Role;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
-
 import java.time.Instant;
 import java.util.UUID;
+
+import com.mna.user.api.entity.Role;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public final class RoleDtos {
 

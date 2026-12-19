@@ -1,12 +1,13 @@
 package com.mna.user.api.dto;
 
-import com.example.userapi.entity.UserAuditLog;
+import java.time.Instant;
+import java.util.UUID;
+
+import com.mna.user.api.entity.UserAuditLog;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-
-import java.time.Instant;
-import java.util.UUID;
 
 public final class UserAuditLogDtos {
 

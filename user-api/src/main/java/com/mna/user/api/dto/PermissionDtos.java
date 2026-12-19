@@ -1,11 +1,12 @@
 package com.mna.user.api.dto;
 
-import com.example.userapi.entity.Permission;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
-
 import java.time.Instant;
 import java.util.UUID;
+
+import com.mna.user.api.entity.Permission;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public final class PermissionDtos {
 

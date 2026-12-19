@@ -1,14 +1,15 @@
 package com.mna.user.api.dto;
 
-import com.example.userapi.entity.User;
-import com.example.userapi.entity.UserStatus;
+import java.time.Instant;
+import java.util.UUID;
+
+import com.mna.user.api.entity.User;
+import com.mna.user.api.entity.UserStatus;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-
-import java.time.Instant;
-import java.util.UUID;
 
 public final class UserDtos {
 

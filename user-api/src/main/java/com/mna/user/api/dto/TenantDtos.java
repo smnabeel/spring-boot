@@ -1,12 +1,13 @@
 package com.mna.user.api.dto;
 
-import com.example.userapi.entity.Tenant;
-import com.example.userapi.entity.TenantStatus;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
-
 import java.time.Instant;
 import java.util.UUID;
+
+import com.mna.user.api.entity.Tenant;
+import com.mna.user.api.entity.TenantStatus;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public final class TenantDtos {
 
