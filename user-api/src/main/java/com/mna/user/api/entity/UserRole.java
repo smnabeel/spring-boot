@@ -16,7 +16,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "user_roles")
+@Table(name = "user_role")
 public class UserRole {
 
     @Id

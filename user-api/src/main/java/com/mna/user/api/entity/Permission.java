@@ -14,9 +14,9 @@ import java.util.UUID;
 
 @Entity
 @Table(
-    name = "permissions",
+    name = "permission",
     uniqueConstraints = {
-        @UniqueConstraint(name = "uq_permissions_code", columnNames = "code")
+        @UniqueConstraint(name = "uq_permission_code", columnNames = "code")
     }
 )
 public class Permission {

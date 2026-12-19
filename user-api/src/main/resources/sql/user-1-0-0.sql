@@ -2,9 +2,9 @@
 -- Ensure your database uses utf8mb4 / utf8mb4_0900_ai_ci (default in MySQL 8+)
 
 -- ============================================================================
--- 1. TENANTS (Multi-tenancy root; maps to a Keycloak Realm or Organization)
+-- 1. TENANT (Multi-tenancy root; maps to a Keycloak Realm or Organization)
 -- ============================================================================
-CREATE TABLE tenants (
+CREATE TABLE tenant (
     id                  BINARY(16)   NOT NULL,              -- UUIDv7 stored compactly via UUID_TO_BIN(uuid, 1)
     keycloak_realm      VARCHAR(100) NOT NULL,              -- Realm name (or Org ID if single-realm multi-tenant)
     keycloak_org_id     VARCHAR(100) NULL,                  -- Keycloak Organization ID (if using KC Organizations)
@@ -14,16 +14,16 @@ CREATE TABLE tenants (
     created_at          DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at          DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
 
-    CONSTRAINT pk_tenants PRIMARY KEY (id),
-    CONSTRAINT uq_tenants_slug UNIQUE (slug),
-    CONSTRAINT chk_tenants_status CHECK (status IN ('ACTIVE', 'SUSPENDED', 'OFFBOARDED'))
+    CONSTRAINT pk_tenant PRIMARY KEY (id),
+    CONSTRAINT uq_tenant_slug UNIQUE (slug),
+    CONSTRAINT chk_tenant_status CHECK (status IN ('ACTIVE', 'SUSPENDED', 'OFFBOARDED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
 -- ============================================================================
--- 2. USERS (Core domain identity linked to Keycloak 'sub')
+-- 2. USER (Core domain identity linked to Keycloak 'sub')
 -- ============================================================================
-CREATE TABLE users (
+CREATE TABLE `user` (
     id                  BINARY(16)   NOT NULL,              -- Internal domain UUIDv7
     tenant_id           BINARY(16)   NOT NULL,
     keycloak_sub        VARCHAR(64)  NOT NULL,              -- Immutable JWT 'sub' claim from Keycloak
@@ -64,9 +64,9 @@ CREATE TABLE users (
                             IF(deleted_at IS NULL, keycloak_sub, NULL)
                         ) STORED,
 
-    CONSTRAINT pk_users PRIMARY KEY (id),
-    CONSTRAINT fk_users_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id),
-    CONSTRAINT chk_users_status CHECK (status IN (
+    CONSTRAINT pk_user PRIMARY KEY (id),
+    CONSTRAINT fk_user_tenant FOREIGN KEY (tenant_id) REFERENCES tenant (id),
+    CONSTRAINT chk_user_status CHECK (status IN (
         'PENDING_PROVISIONING',
         'ACTIVE',
         'SUSPENDED',
@@ -74,18 +74,18 @@ CREATE TABLE users (
     )),
 
     -- Uniqueness enforced ONLY for active (non-deleted) rows
-    CONSTRAINT uq_users_tenant_active_email UNIQUE (tenant_id, active_email_key),
-    CONSTRAINT uq_users_tenant_active_kc_sub UNIQUE (tenant_id, active_kc_sub_key),
+    CONSTRAINT uq_user_tenant_active_email UNIQUE (tenant_id, active_email_key),
+    CONSTRAINT uq_user_tenant_active_kc_sub UNIQUE (tenant_id, active_kc_sub_key),
 
-    INDEX idx_users_tenant_status (tenant_id, status, deleted_at),
-    INDEX idx_users_kc_sub (keycloak_sub)
+    INDEX idx_user_tenant_status (tenant_id, status, deleted_at),
+    INDEX idx_user_kc_sub (keycloak_sub)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
 -- ============================================================================
--- 3. ROLES (Application-level RBAC; complements or mirrors Keycloak client roles)
+-- 3. ROLE (Application-level RBAC; complements or mirrors Keycloak client roles)
 -- ============================================================================
-CREATE TABLE roles (
+CREATE TABLE role (
     id                  BINARY(16)   NOT NULL,
     tenant_id           BINARY(16)   NULL,                  -- NULL = global/system role
     code                VARCHAR(64)  NOT NULL,              -- e.g., 'ORDER_APPROVER', 'TENANT_ADMIN'
@@ -96,45 +96,45 @@ CREATE TABLE roles (
     created_at          DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at          DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
 
-    CONSTRAINT pk_roles PRIMARY KEY (id),
-    CONSTRAINT fk_roles_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id),
-    CONSTRAINT uq_roles_tenant_code UNIQUE (tenant_id, code)
+    CONSTRAINT pk_role PRIMARY KEY (id),
+    CONSTRAINT fk_role_tenant FOREIGN KEY (tenant_id) REFERENCES tenant (id),
+    CONSTRAINT uq_role_tenant_code UNIQUE (tenant_id, code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
 -- ============================================================================
--- 4. PERMISSIONS (Fine-grained domain actions)
+-- 4. PERMISSION (Fine-grained domain actions)
 -- ============================================================================
-CREATE TABLE permissions (
+CREATE TABLE permission (
     id                  BINARY(16)   NOT NULL,
     code                VARCHAR(100) NOT NULL,              -- e.g., 'invoice:approve', 'user:deactivate'
     module              VARCHAR(64)  NOT NULL,              -- e.g., 'billing', 'identity'
     description         VARCHAR(500) NULL,
     created_at          DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
 
-    CONSTRAINT pk_permissions PRIMARY KEY (id),
-    CONSTRAINT uq_permissions_code UNIQUE (code)
+    CONSTRAINT pk_permission PRIMARY KEY (id),
+    CONSTRAINT uq_permission_code UNIQUE (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
 -- ============================================================================
--- 5. ROLE_PERMISSIONS (Many-to-Many)
+-- 5. ROLE_PERMISSION (Many-to-Many)
 -- ============================================================================
-CREATE TABLE role_permissions (
+CREATE TABLE role_permission (
     role_id             BINARY(16)   NOT NULL,
     permission_id       BINARY(16)   NOT NULL,
     granted_at          DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
 
-    CONSTRAINT pk_role_permissions PRIMARY KEY (role_id, permission_id),
-    CONSTRAINT fk_rp_role FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE,
-    CONSTRAINT fk_rp_permission FOREIGN KEY (permission_id) REFERENCES permissions (id) ON DELETE CASCADE
+    CONSTRAINT pk_role_permission PRIMARY KEY (role_id, permission_id),
+    CONSTRAINT fk_rp_role FOREIGN KEY (role_id) REFERENCES role (id) ON DELETE CASCADE,
+    CONSTRAINT fk_rp_permission FOREIGN KEY (permission_id) REFERENCES permission (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
 -- ============================================================================
--- 6. USER_ROLES (Scoped role assignments with optional expiration)
+-- 6. USER_ROLE (Scoped role assignments with optional expiration)
 -- ============================================================================
-CREATE TABLE user_roles (
+CREATE TABLE user_role (
     id                  BINARY(16)   NOT NULL,
     user_id             BINARY(16)   NOT NULL,
     role_id             BINARY(16)   NOT NULL,
@@ -145,10 +145,10 @@ CREATE TABLE user_roles (
     assigned_by         BINARY(16)   NULL,
     assigned_at         DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
 
-    CONSTRAINT pk_user_roles PRIMARY KEY (id),
-    CONSTRAINT fk_ur_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
-    CONSTRAINT fk_ur_role FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE,
-    CONSTRAINT fk_ur_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id),
+    CONSTRAINT pk_user_role PRIMARY KEY (id),
+    CONSTRAINT fk_ur_user FOREIGN KEY (user_id) REFERENCES `user` (id) ON DELETE CASCADE,
+    CONSTRAINT fk_ur_role FOREIGN KEY (role_id) REFERENCES role (id) ON DELETE CASCADE,
+    CONSTRAINT fk_ur_tenant FOREIGN KEY (tenant_id) REFERENCES tenant (id),
     INDEX idx_ur_user_tenant (user_id, tenant_id, expires_at),
     INDEX idx_ur_scope (tenant_id, scope_type, scope_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

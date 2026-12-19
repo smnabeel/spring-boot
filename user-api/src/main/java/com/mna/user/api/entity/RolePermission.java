@@ -14,7 +14,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 @Entity
-@Table(name = "role_permissions")
+@Table(name = "role_permission")
 public class RolePermission {
 
     @EmbeddedId

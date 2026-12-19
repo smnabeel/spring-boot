@@ -1,0 +1,1 @@
+{"resources":{"src/main/resources/sql/rollback/user-1-0-0.sql":{"default-projectId":"user-api","default-datasource":"mysql8-1a28da24666-e83ee5d610a698b","default-catalog":"user"}}}

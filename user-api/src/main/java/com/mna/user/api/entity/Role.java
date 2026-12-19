@@ -19,9 +19,9 @@ import java.util.UUID;
 
 @Entity
 @Table(
-    name = "roles",
+    name = "role",
     uniqueConstraints = {
-        @UniqueConstraint(name = "uq_roles_tenant_code", columnNames = {"tenant_id", "code"})
+        @UniqueConstraint(name = "uq_role_tenant_code", columnNames = {"tenant_id", "code"})
     }
 )
 public class Role {
@@ -32,7 +32,7 @@ public class Role {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "tenant_id", foreignKey = @ForeignKey(name = "fk_roles_tenant"))
+    @JoinColumn(name = "tenant_id", foreignKey = @ForeignKey(name = "fk_role_tenant"))
     private Tenant tenant;
 
     @Column(name = "code", length = 64, nullable = false)
